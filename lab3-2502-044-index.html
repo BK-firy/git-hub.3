@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实验二 - 图书网站布局</title>
+    <style>
+        /* 基础样式 - 保持不变 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f7fa;
+            padding-top: 80px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 头部区域 - 固定定位 */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Logo区域 */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background-color: #e74c3c;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .logo-text h1 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .logo-text p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+        
+        /* 导航菜单 - 浮动布局 */
+        .main-nav ul {
+            list-style: none;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .main-nav li {
+            float: left;
+        }
+        
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+            width: 80px;
+        }
+        
+        .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .nav-icon {
+            width: 30px;
+            height: 30px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        .nav-text {
+            font-size: 0.8rem;
+        }
+        
+        /* 搜索框 */
+        .search-box {
+            display: flex;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            border: 2px solid #3498db;
+        }
+        
+        .search-box input {
+            border: none;
+            padding: 10px 15px;
+            width: 200px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        
+        .search-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        
+        /* 用户操作区域 - 新增 */
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .user-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .user-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* 模态框样式 - 新增 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: modalFadeIn 0.3s;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        /* 登录/注册表单 */
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+        
+        .form-control {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+        
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .forgot-password {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #2980b9, #1c6ea4);
+            transform: translateY(-2px);
+        }
+        
+        .form-switch {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .form-link {
+            color: #3498db;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .form-link:hover {
+            text-decoration: underline;
+        }
+        
+        .form-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .form-divider::before,
+        .form-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .form-divider span {
+            padding: 0 15px;
+        }
+        
+        .social-login {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .social-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .social-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .facebook-btn { color: #3b5998; }
+        .google-btn { color: #db4437; }
+        .weibo-btn { color: #e6162d; }
+        
+        /* 已登录状态样式 - 新增 */
+        .user-logged-in {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            color: white;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .user-email {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* 主体容器 - 三栏浮动布局 */
+        .main-container {
+            padding: 30px 0;
+        }
+        
+        .main-container .container {
+            display: flex;
+            gap: 20px;
+        }
+        
+        /* 侧边栏通用样式 */
+        .sidebar {
+            width: 22%;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        /* 左侧栏 - 相对定位 */
+        .left-sidebar {
+            float: left;
+            position: relative;
+        }
+        
+        .sidebar-title {
+            color: #2c3e50;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .sidebar-title-icon {
+            width: 30px;
+            height: 30px;
+            background-color: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        /* 分类列表 - 图形化 */
+        .category-list {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+        
+        .category-item {
+            margin-bottom: 10px;
+        }
+        
+        .category-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #495057;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .category-link:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .literature-icon { background-color: #e74c3c; }
+        .history-icon { background-color: #3498db; }
+        .science-icon { background-color: #2ecc71; }
+        .economics-icon { background-color: #f39c12; }
+        .art-icon { background-color: #9b59b6; }
+        .education-icon { background-color: #1abc9c; }
+        .children-icon { background-color: #e67e22; }
+        .life-icon { background-color: #95a5a6; }
+        
+        .category-text {
+            font-size: 0.9rem;
+        }
+        
+        /* 畅销书区域 */
+        .bestseller {
+            text-align: center;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        }
+        
+        .bestseller-cover {
+            width: 100%;
+            height: 150px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .bestseller-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .bestseller h4 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        
+        .price {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        
+        .btn-add-cart {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-add-cart:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        /* 中间内容区 */
+        .main-content {
+            width: 56%;
+            float: left;
+        }
+        
+        .content-section {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #e74c3c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        /* 图书展示区 */
+        .book-showcase {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .book-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        
+        .book-item:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        /* 第一本书特殊悬停效果（父相子绝） */
+        .book-item.special-hover {
+            position: relative;
+        }
+        
+        .book-details {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(44, 62, 80, 0.95);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .book-item.special-hover:hover .book-details {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .btn-detail, .btn-buy {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-detail {
+            background: white;
+            color: #3498db;
+        }
+        
+        .btn-buy {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .book-cover {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .book-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .book-tag.new {
+            background: #3498db;
+        }
+        
+        .book-info h4 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        
+        .author {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .star {
+            color: #f1c40f;
+            font-size: 0.9rem;
+        }
+        
+        .rating-value {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        /* 热门推荐 - 浮动排列 */
+        .hot-recommendation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .hot-book {
+            width: calc(50% - 7.5px);
+            float: left;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .hot-book:nth-child(2n+1) {
+            clear: left;
+        }
+        
+        .hot-book:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hot-cover {
+            width: 100%;
+            height: 100px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        
+        .hot-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .hot-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        /* 新书上市 - Table布局 */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .new-books-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        
+        .new-books-table th,
+        .new-books-table td {
+            border: 1px solid #e0e0e0;
+            padding: 12px 15px;
+            text-align: center;
+        }
+        
+        .new-books-table th {
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .new-books-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .new-books-table tr:hover {
+            background-color: #e9ecef;
+        }
+        
+        .price-cell {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        /* 右侧栏 - 固定定位 */
+        .right-sidebar {
+            float: right;
+            position: relative;
+        }
+        
+        .promotion-info {
+            position: sticky;
+            top: 100px;
+        }
+        
+        .promotion-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .promotion-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .promotion-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .promotion-content h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+        
+        .promotion-content p {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+        
+        .promotion-time {
+            color: #e74c3c !important;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        /* 固定定位小部件 */
+        .fixed-widgets {
+            margin-top: 20px;
+        }
+        
+        .customer-service, .back-to-top {
+            position: fixed;
+            right: 20px;
+            z-index: 999;
+        }
+        
+        .customer-service {
+            bottom: 80px;
+        }
+        
+        .back-to-top {
+            bottom: 20px;
+        }
+        
+        .btn-service, .back-to-top a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .back-to-top a {
+            background: #e74c3c;
+        }
+        
+        .btn-service:hover, .back-to-top a:hover {
+            transform: translateY(-3px);
+        }
+        
+        /* 页脚 */
+        .footer {
+            clear: both;
+            background-color: #2c3e50;
+            color: #bdc3c7;
+            padding: 30px 0;
+            margin-top: 40px;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .footer-logo-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #e74c3c;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .footer-logo h3 {
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .footer-info {
+            text-align: center;
+        }
+        
+        .footer-info p {
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .main-container .container {
+                flex-wrap: wrap;
+            }
+            
+            .sidebar {
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            
+            .main-content {
+                width: 100%;
+                order: 2;
+            }
+            
+            .left-sidebar, .right-sidebar {
+                width: 48%;
+                float: none;
+                display: inline-block;
+            }
+            
+            .customer-service, .back-to-top {
+                position: relative;
+                right: auto;
+                bottom: auto;
+                margin-top: 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header .container {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            
+            .main-nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .search-box input {
+                width: 150px;
+            }
+            
+            .book-showcase {
+                grid-template-columns: 1fr;
+            }
+            
+            .hot-book {
+                width: 100%;
+                float: none;
+            }
+            
+            .left-sidebar, .right-sidebar {
+                width: 100%;
+            }
+            
+            body {
+                padding-top: 140px;
+            }
+            
+            .user-actions {
+                order: 4;
+                width: 100%;
+                justify-content: center;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部区域：固定定位 + 浮动布局 -->
+    <header class="header">
+        <div class="container">
+            <!-- Logo区域 -->
+            <div class="logo">
+                <div class="logo-icon">B</div>
+                <div class="logo-text">
+                    <h1>BookHub</h1>
+                    <p>发现阅读的乐趣</p>
+                </div>
+            </div>
+            
+            <!-- 导航菜单：浮动布局 -->
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#home" class="nav-btn">
+                        <div class="nav-icon">🏠</div>
+                        <div class="nav-text">首页</div>
+                    </a></li>
+                    <li><a href="#books" class="nav-btn">
+                        <div class="nav-icon">📂</div>
+                        <div class="nav-text">分类</div>
+                    </a></li>
+                    <li><a href="#new" class="nav-btn">
+                        <div class="nav-icon">🆕</div>
+                        <div class="nav-text">新书</div>
+                    </a></li>
+                    <li><a href="#hot" class="nav-btn">
+                        <div class="nav-icon">🔥</div>
+                        <div class="nav-text">热门</div>
+                    </a></li>
+                    <li><a href="#promotion" class="nav-btn">
+                        <div class="nav-icon">🎁</div>
+                        <div class="nav-text">促销</div>
+                    </a></li>
+                </ul>
+            </nav>
+            
+            <!-- 搜索框 -->
+            <div class="search-box">
+                <input type="text" placeholder="搜索图书...">
+                <button class="search-btn">🔍</button>
+            </div>
+            
+            <!-- 用户操作区域 - 新增 -->
+            <div class="user-actions">
+                <button id="login-btn" class="user-btn">
+                    <div class="user-icon">👤</div>
+                    登录/注册
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 登录/注册模态框 - 新增 -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">登录账户</h2>
+                <button class="close-modal" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- 登录表单 -->
+                <form id="login-form" class="auth-form" style="display: block;">
+                    <div class="form-group">
+                        <label for="login-email">邮箱地址</label>
+                        <input type="email" id="login-email" class="form-control" placeholder="请输入邮箱" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">密码</label>
+                        <input type="password" id="login-password" class="form-control" placeholder="请输入密码" required>
+                    </div>
+                    <div class="form-options">
+                        <div class="remember-me">
+                            <input type="checkbox" id="remember-me">
+                            <label for="remember-me">记住我</label>
+                        </div>
+                        <a href="#" class="forgot-password">忘记密码？</a>
+                    </div>
+                    <button type="submit" class="btn-submit">登录</button>
+                    <div class="form-switch">
+                        还没有账户？ <span class="form-link" id="switch-to-register">立即注册</span>
+                    </div>
+                    <div class="form-divider">
+                        <span>或使用以下方式登录</span>
+                    </div>
+                    <div class="social-login">
+                        <button type="button" class="social-btn facebook-btn">f</button>
+                        <button type="button" class="social-btn google-btn">G</button>
+                        <button type="button" class="social-btn weibo-btn">微</button>
+                    </div>
+                </form>
+                
+                <!-- 注册表单 -->
+                <form id="register-form" class="auth-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="register-username">用户名</label>
+                        <input type="text" id="register-username" class="form-control" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">邮箱地址</label>
+                        <input type="email" id="register-email" class="form-control" placeholder="请输入邮箱" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">密码</label>
+                        <input type="password" id="register-password" class="form-control" placeholder="请输入密码" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-password">确认密码</label>
+                        <input type="password" id="confirm-password" class="form-control" placeholder="请再次输入密码" required>
+                    </div>
+                    <div class="form-options">
+                        <div class="remember-me">
+                            <input type="checkbox" id="agree-terms" required>
+                            <label for="agree-terms">我已阅读并同意<a href="#" style="color: #3498db; margin-left: 5px;">用户协议</a></label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">注册</button>
+                    <div class="form-switch">
+                        已有账户？ <span class="form-link" id="switch-to-login">立即登录</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主体内容区：三栏浮动布局 -->
+    <main class="main-container">
+        <div class="container">
+            <!-- 左侧栏：图书分类导航（相对定位） -->
+            <aside class="sidebar left-sidebar">
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">
+                        <div class="sidebar-title-icon">📖</div>
+                        图书分类
+                    </h3>
+                    <ul class="category-list">
+                        <li class="category-item">
+                            <a href="#literature" class="category-link">
+                                <div class="category-icon literature-icon">文</div>
+                                <div class="category-text">文学小说</div>
+                            </a>
+                        </li>
+                        <li class="category-item">
+                            <a href="#history" class="category-link">
+                                <div class="category-icon history-icon">历</div>
+                                <div class="category-text">历史传记</div>
+                            </a>
+                        </li>
+                        <li class="category-item">
+                            <a href="#science" class="category-link">
+                                <div class="category-icon science-icon">科</div>
+                                <div class="category-text">科学技术</div>
+                            </a>
+                        </li>
+                        <li class="category-item">
+                            <a href="#economics" class="category-link">
+                                <div class="category-icon economics-icon">经</div>
+                                <div class="category-text">经济管理</div>
+                            </a>
+                        </li>
+                        <li class="category-item">
+                            <a href="#art" class="category-link">
+                                <div class="category-icon art-icon">艺</div>
+                                <div class="category-text">艺术设计</div>
+                            </a>
+                        </li>
+                        <li class="category-item">
+                            <a href="#education" class="category-link">
+                                <div class="category-icon education-icon">教</div>
+                                <div class="category-text">教育学习</div>
+                            </a>
+                        </li>
+                        <li class="category-item">
+                            <a href="#children" class="category-link">
+                                <div class="category-icon children-icon">童</div>
+                                <div class="category-text">儿童读物</div>
+                            </a>
+                        </li>
+                        <li class="category-item">
+                            <a href="#life" class="category-link">
+                                <div class="category-icon life-icon">生</div>
+                                <div class="category-text">生活休闲</div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">
+                        <div class="sidebar-title-icon">🏆</div>
+                        本周畅销
+                    </h3>
+                    <div class="bestseller">
+                        <div class="bestseller-cover">
+                            <img src="bestseller.jpg" alt="Web前端开发实战">
+                        </div>
+                        <h4>《Web前端开发实战》</h4>
+                        <p class="price">¥68.00</p>
+                        <button class="btn-add-cart">加入购物车</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 中间栏：主要内容区 -->
+            <section class="main-content">
+                <!-- 图书展示区：第一排第一列有鼠标悬停效果（父相子绝） -->
+                <div class="content-section">
+                    <h2 class="section-title">
+                        <div class="section-icon">📚</div>
+                        图书展示
+                    </h2>
+                    <div class="book-showcase">
+                        <!-- 第一本书 -->
+                        <div class="book-item special-hover">
+                            <div class="book-cover">
+                                <img src="book1.jpg" alt="JavaScript高级程序设计">
+                            </div>
+                            <div class="book-tag">热销</div>
+                            <div class="book-info">
+                                <h4>JavaScript高级程序设计</h4>
+                                <p class="author">作者：尼古拉斯·C·扎卡斯</p>
+                                <div class="rating">
+                                    <span class="star">★★★★☆</span>
+                                    <span class="rating-value">4.5</span>
+                                </div>
+                                <p class="price">¥89.00</p>
+                            </div>
+                            <!-- 悬停时显示的详细信息 -->
+                            <div class="book-details">
+                                <h4>JavaScript高级程序设计</h4>
+                                <p>前端开发经典著作，全面深入介绍JavaScript核心技术</p>
+                                <div>
+                                    <button class="btn-detail">查看详情</button>
+                                    <button class="btn-buy">立即购买</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 第二本书 -->
+                        <div class="book-item">
+                            <div class="book-cover">
+                                <img src="book2.jpg" alt="CSS揭秘">
+                            </div>
+                            <div class="book-tag new">新品</div>
+                            <div class="book-info">
+                                <h4>CSS揭秘</h4>
+                                <p class="author">作者：Lea Verou</p>
+                                <div class="rating">
+                                    <span class="star">★★★★☆</span>
+                                    <span class="rating-value">4.0</span>
+                                </div>
+                                <p class="price">¥69.00</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 第三本书 -->
+                        <div class="book-item">
+                            <div class="book-cover">
+                                <img src="book3.jpg" alt="深入理解计算机系统">
+                            </div>
+                            <div class="book-info">
+                                <h4>深入理解计算机系统</h4>
+                                <p class="author">作者：Randal E. Bryant</p>
+                                <div class="rating">
+                                    <span class="star">★★★★★</span>
+                                    <span class="rating-value">5.0</span>
+                                </div>
+                                <p class="price">¥99.00</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 第四本书 -->
+                        <div class="book-item">
+                            <div class="book-cover">
+                                <img src="book4.jpg" alt="算法导论">
+                            </div>
+                            <div class="book-info">
+                                <h4>算法导论</h4>
+                                <p class="author">作者：Thomas H. Cormen</p>
+                                <div class="rating">
+                                    <span class="star">★★★★☆</span>
+                                    <span class="rating-value">4.5</span>
+                                </div>
+                                <p class="price">¥128.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 热门推荐 -->
+                <div class="content-section">
+                    <h2 class="section-title">
+                        <div class="section-icon">🔥</div>
+                        热门推荐
+                    </h2>
+                    <div class="hot-recommendation">
+                        <!-- 热门推荐1 -->
+                        <div class="hot-book">
+                            <div class="hot-cover">
+                                <img src="hot1.jpg" alt="Python编程从入门到实践">
+                            </div>
+                            <div class="hot-info">
+                                <h4>Python编程从入门到实践</h4>
+                                <p class="price">¥79.00</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 热门推荐2 -->
+                        <div class="hot-book">
+                            <div class="hot-cover">
+                                <img src="hot2.jpg" alt="Vue.js设计与实现">
+                            </div>
+                            <div class="hot-info">
+                                <h4>Vue.js设计与实现</h4>
+                                <p class="price">¥88.00</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 热门推荐3 -->
+                        <div class="hot-book">
+                            <div class="hot-cover">
+                                <img src="hot3.jpg" alt="React设计原理与核心源码解析">
+                            </div>
+                            <div class="hot-info">
+                                <h4>React设计原理与核心源码解析</h4>
+                                <p class="price">¥92.00</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 热门推荐4 -->
+                        <div class="hot-book">
+                            <div class="hot-cover">
+                                <img src="hot4.jpg" alt="TypeScript项目开发实战">
+                            </div>
+                            <div class="hot-info">
+                                <h4>TypeScript项目开发实战</h4>
+                                <p class="price">¥76.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 新书上市：Table布局 -->
+                <div class="content-section">
+                    <h2 class="section-title">
+                        <div class="section-icon">🆕</div>
+                        新书上市
+                    </h2>
+                    <div class="table-container">
+                        <table class="new-books-table">
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>书名</th>
+                                    <th>作者</th>
+                                    <th>价格</th>
+                                    <th>上市日期</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Web前端开发进阶指南</td>
+                                    <td>张明</td>
+                                    <td class="price-cell">¥79.00</td>
+                                    <td>2026-03-15</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Node.js企业级应用开发</td>
+                                    <td>李华</td>
+                                    <td class="price-cell">¥88.00</td>
+                                    <td>2026-03-10</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>深度学习与前端实践</td>
+                                    <td>王伟</td>
+                                    <td class="price-cell">¥95.00</td>
+                                    <td>2026-03-05</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>前端性能优化实战</td>
+                                    <td>刘芳</td>
+                                    <td class="price-cell">¥68.00</td>
+                                    <td>2026-02-28</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右侧栏：促销信息（固定定位） -->
+            <aside class="sidebar right-sidebar">
+                <div class="promotion-info">
+                    <h3 class="sidebar-title">
+                        <div class="sidebar-title-icon">🎁</div>
+                        促销信息
+                    </h3>
+                    <div class="promotion-item">
+                        <div class="promotion-icon">🎁</div>
+                        <div class="promotion-content">
+                            <h4>春季书香节</h4>
+                            <p>全场图书满100减20，满200减50！</p>
+                            <p class="promotion-time">3月1日-3月31日</p>
+                        </div>
+                    </div>
+                    <div class="promotion-item">
+                        <div class="promotion-icon">👑</div>
+                        <div class="promotion-content">
+                            <h4>会员专享</h4>
+                            <p>会员购书享8.8折优惠，积分可兑换礼品！</p>
+                        </div>
+                    </div>
+                    <div class="promotion-item">
+                        <div class="promotion-icon">🎓</div>
+                        <div class="promotion-content">
+                            <h4>开学季特惠</h4>
+                            <p>教材教辅类图书7折起，学生认证额外优惠！</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 联系客服按钮（固定定位） -->
+                <div class="fixed-widgets">
+                    <div class="customer-service">
+                        <button class="btn-service">
+                            💬 在线客服
+                        </button>
+                    </div>
+                    
+                    <!-- 回到顶部按钮（固定定位） -->
+                    <div class="back-to-top">
+                        <a href="#">
+                            🔝 回到顶部
+                        </a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- 页脚区域 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <div class="footer-logo-icon">B</div>
+                    <h3>BookHub</h3>
+                </div>
+                <div class="footer-info">
+                    <p>实验二：图书网站布局设计 | 班级：计本2502 | 学号：20252200044 | 姓名：古东晨</p>
+                    <p>© 2026 BookHub 版权所有 | 本页面仅用于学习展示</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 登录/注册功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const loginBtn = document.getElementById('login-btn');
+            const authModal = document.getElementById('auth-modal');
+            const closeModal = document.getElementById('close-modal');
+            const switchToRegister = document.getElementById('switch-to-register');
+            const switchToLogin = document.getElementById('switch-to-login');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const modalTitle = document.getElementById('modal-title');
+            const userActions = document.querySelector('.user-actions');
+            
+            // 模拟用户数据
+            let currentUser = null;
+            
+            // 打开登录模态框
+            loginBtn.addEventListener('click', function() {
+                if (currentUser) {
+                    // 如果已登录，显示用户信息
+                    showUserInfo(currentUser);
+                } else {
+                    // 如果未登录，显示登录模态框
+                    authModal.style.display = 'flex';
+                    showLoginForm();
+                }
+            });
+            
+            // 关闭模态框
+            closeModal.addEventListener('click', function() {
+                authModal.style.display = 'none';
+            });
+            
+            // 点击模态框背景关闭
+            authModal.addEventListener('click', function(e) {
+                if (e.target === authModal) {
+                    authModal.style.display = 'none';
+                }
+            });
+            
+            // 切换到注册表单
+            switchToRegister.addEventListener('click', function() {
+                showRegisterForm();
+            });
+            
+            // 切换到登录表单
+            switchToLogin.addEventListener('click', function() {
+                showLoginForm();
+            });
+            
+            // 显示登录表单
+            function showLoginForm() {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                modalTitle.textContent = '登录账户';
+            }
+            
+            // 显示注册表单
+            function showRegisterForm() {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                modalTitle.textContent = '注册账户';
+            }
+            
+            // 处理登录表单提交
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                
+                // 简单验证
+                if (!email || !password) {
+                    alert('请填写邮箱和密码');
+                    return;
+                }
+                
+                // 模拟登录成功
+                currentUser = {
+                    username: email.split('@')[0],
+                    email: email,
+                    avatarText: email.charAt(0).toUpperCase()
+                };
+                
+                // 关闭模态框
+                authModal.style.display = 'none';
+                
+                // 显示用户信息
+                showUserInfo(currentUser);
+                
+                // 清空表单
+                loginForm.reset();
+                
+                alert('登录成功！');
+            });
+            
+            // 处理注册表单提交
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('register-username').value;
+                const email = document.getElementById('register-email').value;
+                const password = document.getElementById('register-password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                const agreeTerms = document.getElementById('agree-terms').checked;
+                
+                // 简单验证
+                if (!username || !email || !password || !confirmPassword) {
+                    alert('请填写所有字段');
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    alert('两次输入的密码不一致');
+                    return;
+                }
+                
+                if (!agreeTerms) {
+                    alert('请同意用户协议');
+                    return;
+                }
+                
+                // 模拟注册成功
+                currentUser = {
+                    username: username,
+                    email: email,
+                    avatarText: username.charAt(0).toUpperCase()
+                };
+                
+                // 关闭模态框
+                authModal.style.display = 'none';
+                
+                // 显示用户信息
+                showUserInfo(currentUser);
+                
+                // 清空表单
+                registerForm.reset();
+                
+                alert('注册成功！');
+            });
+            
+            // 显示用户信息
+            function showUserInfo(user) {
+                const userInfoHTML = `
+                    <div class="user-logged-in">
+                        <div class="user-avatar">${user.avatarText}</div>
+                        <div class="user-info">
+                            <div class="user-name">${user.username}</div>
+                            <div class="user-email">${user.email}</div>
+                        </div>
+                        <button class="logout-btn" id="logout-btn">退出</button>
+                    </div>
+                `;
+                
+                userActions.innerHTML = userInfoHTML;
+                
+                // 添加退出登录功能
+                document.getElementById('logout-btn').addEventListener('click', function() {
+                    currentUser = null;
+                    showLoginButton();
+                });
+            }
+            
+            // 显示登录按钮
+            function showLoginButton() {
+                userActions.innerHTML = `
+                    <button id="login-btn" class="user-btn">
+                        <div class="user-icon">👤</div>
+                        登录/注册
+                    </button>
+                `;
+                
+                // 重新绑定事件
+                document.getElementById('login-btn').addEventListener('click', function() {
+                    authModal.style.display = 'flex';
+                    showLoginForm();
+                });
+            }
+            
+            // 社交登录按钮功能
+            document.querySelectorAll('.social-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const platform = this.classList.contains('facebook-btn') ? 'Facebook' : 
+                                   this.classList.contains('google-btn') ? 'Google' : '微博';
+                    alert(`正在通过${platform}登录...`);
+                });
+            });
+            
+            // 忘记密码功能
+            document.querySelector('.forgot-password').addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('密码重置链接已发送到您的邮箱！');
+            });
+        });
+    </script>
+</body>
+</html>
